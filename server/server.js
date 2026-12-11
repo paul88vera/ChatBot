@@ -1,9 +1,10 @@
 import express from "express";
 import cors from "cors";
-import otherRoutes from "./routes/chat.js";
+import chatRoutes from "./routes/chat.js";
 import companyRoute from './routes/company.js';
 import orgRoute from './routes/organization.js';
 import stripeRoute from './routes/payment.js';
+import widgetRoute from './routes/widget.js';
 import dotenv from "@dotenvx/dotenvx";
 import  { clerkMiddleware, getAuth } from "@clerk/express";
 
@@ -37,6 +38,8 @@ app.use(
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   }),
 );
+// === Public Widget Route ===
+app.use("/api/widget", widgetRoute);
 
 // === Clerk Webhook ===
 app.use("/api/webhook", orgRoute);
@@ -76,7 +79,7 @@ function requireAuth(req, res, next) {
 
 // === PRIVATE ROUTES ===
 app.use("/api/company", requireAuth, companyRoute);
-app.use("/api", requireAuth, otherRoutes);
+app.use("/api/chat", requireAuth, chatRoutes);
 
 app.set("trust proxy", true);
 
